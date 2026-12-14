@@ -14,7 +14,7 @@ Requires:       python3
 Requires:       python3-gobject
 Requires:       python3-pydbus
 Requires:       python3-pyyaml
-Requires:       bazzite-portal
+Requires:       (bazzite-portal >= 0.9.5 or bazzite-portal-nightly)
 
 %description
 A GNOME Shell Search Provider that integrates Bazzite Portal actions
