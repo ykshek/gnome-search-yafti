@@ -38,9 +38,15 @@ jobs:
         # Create RPM build structure
         mkdir -p rpmbuild/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
 
-        # Create source tarball
-        VERSION=$(grep '^Version:' gnome-search-yafti.spec | awk '{print $2}')
-        git archive --format=tar.gz --prefix=gnome-search-yafti-${VERSION}/ HEAD:src/ > rpmbuild/SOURCES/gnome-search-yafti-${VERSION}.tar.gz
+        # Version is defined via %global majmin_ver in the spec (Version: %{majmin_ver})
+        VERSION=$(sed -n 's/^%global majmin_ver[[:space:]]\+//p' gnome-search-yafti.spec | head -n1)
+        if [ -z "$VERSION" ]; then
+          echo "Failed to extract version from gnome-search-yafti.spec" >&2
+          exit 1
+        fi
+        # Tarball basename must match Source0 (v%{version}.tar.gz) in the spec;
+        # top-level dir must be %{name}-%{version} for plain %autosetup
+        git archive --format=tar.gz --prefix=gnome-search-yafti-${VERSION}/ HEAD:src/ > rpmbuild/SOURCES/v${VERSION}.tar.gz
 
         # Copy spec file
         cp gnome-search-yafti.spec rpmbuild/SPECS/
@@ -53,7 +59,6 @@ jobs:
           bash -c "
             set -euo pipefail
             rpmbuild --define '_topdir /workspace/rpmbuild' \
-                     --define 'version ${VERSION}' \
                      -ba rpmbuild/SPECS/gnome-search-yafti.spec
           "
 
@@ -67,7 +72,6 @@ jobs:
       with:
         name: build-artifacts
         path: |
-          build/
           rpmbuild/RPMS/
           rpmbuild/SRPMS/
         retention-days: 7
