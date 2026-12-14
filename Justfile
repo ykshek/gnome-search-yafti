@@ -22,10 +22,11 @@ rpm: build-container
     mkdir -p rpmbuild/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
 
     # Create source tarball
-    # Tarball basename must match Source0 (v%{version}.tar.gz); top-level dir
-    # must be %{name}-%{version} for the spec's plain %autosetup
+    # Source0 is the GitHub tag archive (v%{version}.tar.gz), so create an
+    # equivalent archive from the checkout with the full repository layout
+    # (including src/) that %autosetup expects.
     echo "Creating source tarball..."
-    git archive --format=tar.gz --prefix=gnome-search-yafti-${VERSION}/ HEAD:src > rpmbuild/SOURCES/v${VERSION}.tar.gz
+    git archive --format=tar.gz --prefix=gnome-search-yafti-${VERSION}/ HEAD > rpmbuild/SPECS/v${VERSION}.tar.gz
 
     # Copy spec file
     cp gnome-search-yafti.spec rpmbuild/SPECS/
@@ -38,9 +39,12 @@ rpm: build-container
         bash -c "
             set -euo pipefail
 
-            # Build the RPM
+            # Build the SRPM through rpkg, matching the COPR build flow,
+            # then rebuild it into the final RPMs.
+            rpkg --path /workspace/rpmbuild/SPECS spec --outdir /workspace/rpmbuild/SRPMS
+            rpkg --path /workspace/rpmbuild/SPECS srpm --outdir /workspace/rpmbuild/SRPMS
             rpmbuild --define '_topdir /workspace/rpmbuild' \
-                     -ba rpmbuild/SPECS/gnome-search-yafti.spec
+                     --rebuild /workspace/rpmbuild/SRPMS/*.src.rpm
         "
 
     echo "RPM build complete!"

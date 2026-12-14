@@ -53,17 +53,11 @@ jobs:
       run: |
         mkdir -p rpmbuild/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
 
-    - name: Create source tarball
-      run: |
-        # Tarball basename must match Source0 (v%{version}.tar.gz); top-level dir
-        # must be %{name}-%{version} for the spec's plain %autosetup
-        git archive --format=tar.gz --prefix=gnome-search-yafti-${{ steps.vars.outputs.version }}/ HEAD:src/ > rpmbuild/SOURCES/v${{ steps.vars.outputs.version }}.tar.gz
-
     - name: Copy spec file and sync version to tag
       run: |
         cp gnome-search-yafti.spec rpmbuild/SPECS/
         # The spec pins the version via %global majmin_ver; sync it to the tag
-        # so Source0/Version match the tarball created above
+        # so Source0/Version match the release tag archive
         sed -i "s/^%global majmin_ver .*/%global majmin_ver ${{ steps.vars.outputs.version }}/" rpmbuild/SPECS/gnome-search-yafti.spec
 
     - name: Build RPM
@@ -75,9 +69,13 @@ jobs:
           bash -c "
             set -euo pipefail
 
-            # Build the RPM
+            # Render the spec and fetch Source0 (the release tag archive) the
+            # same way rpkg/COPR does, then build and rebuild the SRPM.
+            rpkg --path /workspace/rpmbuild/SPECS spec --outdir /workspace/rpmbuild/SRPMS
+            spectool -g -C /workspace/rpmbuild/SPECS /workspace/rpmbuild/SRPMS/gnome-search-yafti.spec
+            rpkg --path /workspace/rpmbuild/SPECS srpm --outdir /workspace/rpmbuild/SRPMS
             rpmbuild --define '_topdir /workspace/rpmbuild' \
-                     -ba rpmbuild/SPECS/gnome-search-yafti.spec
+                     --rebuild /workspace/rpmbuild/SRPMS/*.src.rpm
           "
 
     - name: List built packages

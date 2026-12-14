@@ -44,22 +44,28 @@ jobs:
           echo "Failed to extract version from gnome-search-yafti.spec" >&2
           exit 1
         fi
-        # Tarball basename must match Source0 (v%{version}.tar.gz) in the spec;
-        # top-level dir must be %{name}-%{version} for plain %autosetup
-        git archive --format=tar.gz --prefix=gnome-search-yafti-${VERSION}/ HEAD:src/ > rpmbuild/SOURCES/v${VERSION}.tar.gz
+
+        # The spec is rpkg-based: Source0 points at the GitHub tag archive
+        # (%{url}/archive/refs/tags/v%{version}.tar.gz) and %autosetup expects
+        # the full repository layout, including src/. Build an equivalent
+        # archive from the checkout so pull requests can be tested before the
+        # release tag exists.
+        git archive --format=tar.gz --prefix=gnome-search-yafti-${VERSION}/ HEAD > rpmbuild/SPECS/v${VERSION}.tar.gz
 
         # Copy spec file
         cp gnome-search-yafti.spec rpmbuild/SPECS/
 
-        # Test RPM build
+        # Test RPM build through rpkg, matching the COPR build flow
         docker run --rm \
           --volume "$(pwd):/workspace" \
           --workdir /workspace \
           localhost/gnome-search-yafti:dev \
           bash -c "
             set -euo pipefail
+            rpkg --path /workspace/rpmbuild/SPECS spec --outdir /workspace/rpmbuild/SRPMS
+            rpkg --path /workspace/rpmbuild/SPECS srpm --outdir /workspace/rpmbuild/SRPMS
             rpmbuild --define '_topdir /workspace/rpmbuild' \
-                     -ba rpmbuild/SPECS/gnome-search-yafti.spec
+                     --rebuild /workspace/rpmbuild/SRPMS/*.src.rpm
           "
 
         echo "RPM build test successful!"

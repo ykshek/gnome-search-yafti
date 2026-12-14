@@ -9,6 +9,7 @@ RUN dnf5 update -y && \
         # RPM build tools
         rpm-build \
         rpmdevtools \
+        rpkg \
         && dnf5 clean all
 
 # Set up workspace directory
