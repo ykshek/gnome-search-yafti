@@ -1,11 +1,12 @@
+%global majmin_ver 1.1.0
 Name:           gnome-search-yafti
-Version:        1.0.0
+Version:        %{majmin_ver}
 Release:        1%{?dist}
 Summary:        GNOME Shell Search Provider for Bazzite Portal
 
 License:        GPLv3
 URL:            https://github.com/ykshek/gnome-search-yafti
-Source0:        %{name}-%{version}.tar.gz
+Source0:        %{url}/archive/refs/tags/v%{version}.tar.gz
 
 BuildArch:      noarch
 
@@ -44,6 +45,9 @@ install -p -m 0644 io.github.ublue_os.yafti.search-provider.ini %{buildroot}%{_d
 %{_datadir}/gnome-shell/search-providers/io.github.ublue_os.yafti.search-provider.ini
 
 %changelog
+* Mon Dec 14 2026 Alex Shek <hms.starryfish@gmail.com> - 1.1.0-1
+- Bump version to release as 1.1.0, Support for new Bazzite Portal
+
 * Tue Jul 14 2026 Alex Shek <hms.starryfish@gmail.com> - 1.0.0-1
 - Bump version to release as 1.0.0
 
