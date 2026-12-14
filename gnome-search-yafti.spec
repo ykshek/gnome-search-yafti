@@ -33,11 +33,11 @@ install -d -m 0755 %{buildroot}%{_datadir}/dbus-1/services
 install -d -m 0755 %{buildroot}%{_datadir}/gnome-shell/search-providers
 
 # Install the Python executable
-install -p -m 0755 yafti-search-provider.py %{buildroot}%{_libexecdir}/yafti-search-provider.py
+install -p -m 0755 src/yafti-search-provider.py %{buildroot}%{_libexecdir}/yafti-search-provider.py
 
 # Install the D-Bus and GNOME Search Provider
-install -p -m 0644 io.github.ublue_os.yafti.SearchProvider.service %{buildroot}%{_datadir}/dbus-1/services/
-install -p -m 0644 io.github.ublue_os.yafti.search-provider.ini %{buildroot}%{_datadir}/gnome-shell/search-providers/
+install -p -m 0644 src/io.github.ublue_os.yafti.SearchProvider.service %{buildroot}%{_datadir}/dbus-1/services/
+install -p -m 0644 src/io.github.ublue_os.yafti.search-provider.ini %{buildroot}%{_datadir}/gnome-shell/search-providers/
 
 %files
 %{_libexecdir}/yafti-search-provider.py
@@ -45,6 +45,9 @@ install -p -m 0644 io.github.ublue_os.yafti.search-provider.ini %{buildroot}%{_d
 %{_datadir}/gnome-shell/search-providers/io.github.ublue_os.yafti.search-provider.ini
 
 %changelog
+* Mon Dec 14 2026 Alex Shek <hms.starryfish@gmail.com> - 1.1.1-1
+- Bump for CI fixes
+
 * Mon Dec 14 2026 Alex Shek <hms.starryfish@gmail.com> - 1.1.0-1
 - Bump version to release as 1.1.0, Support for new Bazzite Portal
 
